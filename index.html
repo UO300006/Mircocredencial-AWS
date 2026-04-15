@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tienda Online AWS</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 30px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #007bff;
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    .loading {
+      background: #fff8dc;
+      border: 1px solid #f1c40f;
+      color: #8a6d3b;
+    }
+
+    .success {
+      background: #e7f9ed;
+      border: 1px solid #2ecc71;
+      color: #1e7e34;
+    }
+
+    .error {
+      background: #fdeaea;
+      border: 1px solid #e74c3c;
+      color: #c0392b;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🛒 Tienda Online AWS</h1>
+
+<div class="grid">
+
+  <!-- CREATE ORDER -->
+  <div class="card">
+    <h2>Crear pedido</h2>
+    <div class="subtitle">POST /orders</div>
+
+    <input id="product" type="text" placeholder="Producto">
+    <input id="quantity" type="number" placeholder="Cantidad">
+    <input id="email" type="email" placeholder="Email">
+
+    <button onclick="createOrder(event)">Crear Pedido</button>
+
+    <div id="createResult" class="result"></div>
+  </div>
+
+  <!-- GET ORDER -->
+  <div class="card">
+    <h2>Consultar pedido</h2>
+    <div class="subtitle">GET /orders/{id}</div>
+
+    <input id="orderId" type="text" placeholder="Order ID">
+
+    <button onclick="getOrder()">Consultar</button>
+
+    <div id="getResult" class="result"></div>
+  </div>
+
+</div>
+
+<script>
+const API_URL = "https://dxyifzw73i.execute-api.eu-north-1.amazonaws.com/UO300006";
+
+async function createOrder(event) {
+  const btn = event.target;
+  const result = document.getElementById("createResult");
+
+  btn.disabled = true;
+  result.className = "result loading";
+  result.innerText = "Creando pedido...";
+
+  try {
+    const response = await fetch(`${API_URL}/orders`, {
+      method: 'POST',
+      body: JSON.stringify({
+        product: document.getElementById("product").value,
+        quantity: parseInt(document.getElementById("quantity").value),
+        customer_email: document.getElementById("email").value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw data;
+
+    result.className = "result success";
+    result.innerText = JSON.stringify(data, null, 2);
+
+  } catch (err) {
+    result.className = "result error";
+    result.innerText = "ERROR:\n" + JSON.stringify(err, null, 2);
+  }
+
+  btn.disabled = false;
+}
+
+async function getOrder() {
+  const result = document.getElementById("getResult");
+
+  result.className = "result loading";
+  result.innerText = "Buscando pedido...";
+
+  try {
+    const id = document.getElementById("orderId").value;
+
+    const response = await fetch(`${API_URL}/orders/${id}`);
+    const data = await response.json();
+
+    if (!response.ok) throw data;
+
+    result.className = "result success";
+    result.innerText = JSON.stringify(data, null, 2);
+
+  } catch (err) {
+    result.className = "result error";
+    result.innerText = "ERROR:\n" + JSON.stringify(err, null, 2);
+  }
+}
+</script>
+
+</body>
+</html>
